@@ -394,7 +394,7 @@ module Sys
 
               # convert pr_mflags value to string sort of like procmap outputs
               mflags = map_struct.mflags
-              map_struct.s_mflags = ''
+              map_struct.s_mflags = String.new
               sep = ''
 
               PR_MFLAGS.each do |flag|
