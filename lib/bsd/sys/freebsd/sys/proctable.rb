@@ -48,10 +48,12 @@ module Sys
     #   end
     #
     #   # Print process table information for only pid 1001
-    #   p ProcTable.ps(1001)
+    #   p ProcTable.ps(pid: 1001)
     #
     def self.ps(**kwargs)
       pid = kwargs[:pid]
+      raise TypeError if pid && !pid.is_a?(Numeric)
+
       errbuf = 0.chr * POSIX2_LINE_MAX
 
       begin
@@ -173,7 +175,7 @@ module Sys
           end
         }
       ensure
-        kvm_close(kd) unless kd.null?
+        kvm_close(kd) if kd && !kd.null?
       end
 
       if block_given?
