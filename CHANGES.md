@@ -1,4 +1,4 @@
-## 1.4.0 - ???
+## 1.4.0 - 31-Dec-2026
 * Major updates for FreeBSD, which was woefully behind the times. The code was
   reorganized, switched from kvm_open to kvm_openfiles, normalized several
   process fields (pctcpu, slptime, ttynum, cmdline), and now uses a struct
