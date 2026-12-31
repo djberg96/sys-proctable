@@ -27,7 +27,7 @@ task :install do
     when /aix/i
       file = 'lib/aix/sys/proctable.rb'
     when /freebsd/i
-      file = 'lib/freebsd/sys/proctable.rb'
+      file = 'lib/bsd/sys/freebsd/sys/proctable.rb'
     when /darwin/i
       file = 'lib/darwin/sys/proctable.rb'
   end
@@ -59,7 +59,7 @@ RSpec::Core::RakeTask.new(:spec) do |t|
   case CONFIG['host_os']
     when /aix/i
       t.rspec_opts = '-Ilib/aix'
-      t.pattern << 'spec/sys_proctable_aix.rb'
+      t.pattern << 'spec/sys_proctable_aix_spec.rb'
     when /darwin/i
       t.rspec_opts = '-Ilib/darwin'
       t.pattern << 'spec/sys_proctable_darwin_spec.rb'
