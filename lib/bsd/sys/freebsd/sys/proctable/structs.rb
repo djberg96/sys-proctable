@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require 'ffi'
-require_relative 'constants'
 
 module Sys
   module ProcTableStructs
@@ -41,23 +40,15 @@ module Sys
       )
     end
 
-    class Pargs < FFI::Struct
-      layout(
-        :ar_ref, :uint,
-        :ar_length, :uint,
-        :ar_args, [:uchar, 1]
-      )
-    end
-
     class KInfoProc < FFI::Struct
-      include Sys::ProcTableConstants
-
       def self.field_type(field)
         case field.name
           when :ki_groups
             [:gid_t, field.size / FFI.find_type(:gid_t).size]
-          when :ki_size, :ki_tdev, :ki_oncpu, :ki_lastcpu
+          when :ki_size, :ki_tdev
             unsigned_type(field.size)
+          when :ki_oncpu, :ki_lastcpu
+            field.size == 1 ? :uchar : signed_type(field.size)
           when :ki_wmesg, :ki_login, :ki_lockname, :ki_comm
             [:char, field.size]
           else
@@ -71,6 +62,15 @@ module Sys
           2 => :ushort,
           4 => :uint,
           8 => :uint64_t
+        }.fetch(size)
+      end
+
+      def self.signed_type(size)
+        {
+          1 => :char,
+          2 => :short,
+          4 => :int,
+          8 => :int64_t
         }.fetch(size)
       end
 
