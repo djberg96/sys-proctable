@@ -260,12 +260,12 @@ module Sys
         begin
           File.foreach("/proc/#{file}/status") do |line|
             case line
-              when /Name:\s*?(\w+)/
-                struct.name = Regexp.last_match(1)
-              when /Uid:\s*?(\d+)\s*?(\d+)/
+              when /^Name:\s*(.+)/
+                struct.name = Regexp.last_match(1).strip
+              when /^Uid:\s*(\d+)\s+(\d+)/
                 struct.uid  = Regexp.last_match(1).to_i
                 struct.euid = Regexp.last_match(2).to_i
-              when /Gid:\s*?(\d+)\s*?(\d+)/
+              when /^Gid:\s*(\d+)\s+(\d+)/
                 struct.gid  = Regexp.last_match(1).to_i
                 struct.egid = Regexp.last_match(2).to_i
             end

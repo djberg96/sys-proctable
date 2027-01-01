@@ -39,6 +39,30 @@ RSpec.describe Sys::ProcTable, :linux do
     end
   end
 
+  context 'status parsing' do
+    let(:status_lines){
+      [
+        "Name:\t(sd-pam)\n",
+        "Uid:\t1000\t1001\t1000\t1000\n",
+        "Gid:\t2000\t2001\t2000\t2000\n"
+      ]
+    }
+
+    before do
+      allow(File).to receive(:foreach).and_call_original
+      allow(File).to receive(:foreach).with("/proc/#{Process.pid}/status") do |_path, &block|
+        status_lines.each(&block)
+      end
+    end
+
+    it 'parses process names containing non-word characters' do
+      info = described_class.ps(:pid => Process.pid)
+      expect(info.name).to eq('(sd-pam)')
+      expect([info.uid, info.euid]).to eq([1000, 1001])
+      expect([info.gid, info.egid]).to eq([2000, 2001])
+    end
+  end
+
   context 'struct members' do
     it 'contains a cmdline member and returns the expected value' do
       expect(@subject).to respond_to(:cmdline)
