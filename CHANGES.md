@@ -8,14 +8,14 @@
   Thanks go to Matt Larraz for the patch.
 * Eliminated a frozen string literal warning on macOS. Thanks go to OZAWA
   Sakuro for the patch.
-* Added win32ole as a dependency on Windows (for Ruby 3.5+/4.0+ compatibility)
+* Added win32ole as a dependency on Windows for Ruby 4.0+ compatibility
   and explicitly set the gem platform for Windows gem builds.
 * Replaced deprecated File.exists? with File.exist? in the Rakefile. Thanks go
   to Matt Larraz for the patch.
 * General RuboCop cleanup across the library and specs, including adding frozen
   string literal comments and updating the RuboCop configuration.
-* Updated the GitHub Actions workflow to add FreeBSD and test Ruby 3.2 through
-  4.0, JRuby, and TruffleRuby (dropping older Ruby versions).
+* Updated the GitHub Actions workflow to add FreeBSD and test Ruby 3.3 through
+  4.1, JRuby, and TruffleRuby (dropping older Ruby versions).
 * Miscellaneous gemspec, Rakefile, spec, and README updates, including added
   metadata, trusted cert instructions, and FreeBSD/IllumOS notes.
 
