@@ -81,8 +81,7 @@ jobs:
             $SUDO env CC=gcc CFLAGS='-Wno-error=unused-command-line-argument-hard-error-in-future' bundle exec rspec
             ;;
           dragonflybsd)
-            $SUDO pkg install -y openssl ruby devel/ruby-gems sysutils/rubygem-bundler gcc
-            ruby -ropenssl -e 'puts OpenSSL::OPENSSL_VERSION'
+            $SUDO pkg install -y openssl sudo rsync ruby devel/ruby-gems sysutils/rubygem-bundler gcc
             $SUDO bundle install --quiet --jobs 1
             $SUDO bundle exec rspec
             ;;
