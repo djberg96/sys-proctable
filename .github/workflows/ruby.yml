@@ -36,7 +36,6 @@ jobs:
   unix:
     name: ${{ matrix.os.name }} (${{ matrix.os.version }})
     runs-on: ubuntu-latest
-    continue-on-error: ${{ matrix.os.continue_on_error }}
     defaults:
       run:
         shell: cpa.sh {0}
@@ -47,15 +46,12 @@ jobs:
           - name: freebsd
             architecture: x86-64
             version: '15.2'
-            continue_on_error: false
           - name: dragonflybsd
             architecture: x86-64
             version: '6.4.2'
-            continue_on_error: true
           - name: openindiana
             architecture: x86-64
             version: '2026.10.30'
-            continue_on_error: true
     steps:
     - uses: actions/checkout@v7
     - name: Start ${{ matrix.os.name }} VM
