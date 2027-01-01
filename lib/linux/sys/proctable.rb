@@ -159,13 +159,14 @@ module Sys
         # is represented as a Hash, with the fd as the key, and its
         # symlink as the value.
         struct.fd = {}
+        fd_path = "/proc/#{file}/fd"
 
         begin
-          Dir["/proc/#{file}/fd/*"].each do |fd|
-            struct.fd[File.basename(fd)] = File.readlink(fd) rescue nil
+          Dir.children(fd_path).sort.each do |fd|
+            struct.fd[fd] = File.readlink("#{fd_path}/#{fd}") rescue nil
           end
-        rescue StandardError
-          # Ignore and move on
+        rescue Errno::EACCES, Errno::ESRCH, Errno::ENOENT
+          # Permission denied or the process has exited.
         end
 
         # Get /proc/<pid>/root information
@@ -174,9 +175,12 @@ module Sys
         # Get /proc/<pid>/stat information
         stat = File.read("/proc/#{file}/stat") rescue next
 
-        # Get number of LWP, one directory for each in /proc/<pid>/task/
-        # Every process has at least one thread, so if we fail to read the task directory, set nlwp to 1.
-        struct.nlwp = Dir.glob("/proc/#{file}/task/*").length rescue struct.nlwp = 1
+        # Each thread has a directory in /proc/<pid>/task.
+        begin
+          struct.nlwp = Dir.children("/proc/#{file}/task").length
+        rescue Errno::EACCES, Errno::ESRCH, Errno::ENOENT
+          struct.nlwp = 1
+        end
 
         # Get control groups to which the process belongs
         unless cgroup == false

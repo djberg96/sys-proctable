@@ -24,6 +24,21 @@ RSpec.describe Sys::ProcTable, :linux do
     @subject ||= described_class.ps.last
   end
 
+  context 'inaccessible process directories' do
+    before do
+      allow(Dir).to receive(:children).and_call_original
+      allow(Dir).to receive(:children).with("/proc/#{Process.pid}/fd").and_raise(Errno::EACCES)
+      allow(Dir).to receive(:children).with("/proc/#{Process.pid}/task").and_raise(Errno::EACCES)
+    end
+
+    it 'returns an empty descriptor hash and one thread without warnings' do
+      info = nil
+      expect{ info = described_class.ps(:pid => Process.pid) }.not_to output.to_stderr
+      expect(info.fd).to eq({})
+      expect(info.nlwp).to eq(1)
+    end
+  end
+
   context 'struct members' do
     it 'contains a cmdline member and returns the expected value' do
       expect(@subject).to respond_to(:cmdline)
