@@ -86,7 +86,7 @@ jobs:
             $SUDO bundle exec rspec
             ;;
           openindiana)
-            $SUDO pkg install runtime/ruby build-essential library/libffi
+            $SUDO pkg install runtime/ruby developer/build/gnu-make library/libffi
             $SUDO gem install bundler --no-document --no-format-executable
             GEM_BINDIR=$(ruby -rrubygems -e 'print Gem.bindir')
             export PATH="/usr/gnu/bin:$GEM_BINDIR:$PATH"
