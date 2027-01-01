@@ -33,21 +33,63 @@ jobs:
         bundler-cache: true # runs 'bundle install' and caches installed gems automatically
     - name: Run tests
       run: bundle exec rake
-  freebsd:
+  unix:
+    name: ${{ matrix.os.name }} (${{ matrix.os.version }})
     runs-on: ubuntu-latest
-    env:
-      CC: gcc
-      CFLAGS: -Wno-error=unused-command-line-argument-hard-error-in-future
+    continue-on-error: ${{ matrix.os.continue_on_error }}
+    defaults:
+      run:
+        shell: cpa.sh {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - name: freebsd
+            architecture: x86-64
+            version: '15.2'
+            continue_on_error: false
+          - name: dragonflybsd
+            architecture: x86-64
+            version: '6.4.2'
+            continue_on_error: true
+          - name: openindiana
+            architecture: x86-64
+            version: '2026.10.30'
+            continue_on_error: true
     steps:
     - uses: actions/checkout@v7
-    - name: Test in FreeBSD
-      id: test
-      uses: vmactions/freebsd-vm@v1
+    - name: Start ${{ matrix.os.name }} VM
+      uses: cross-platform-actions/action@v1.9.0
       with:
-        usesh: true
-        prepare: |
-          pkg install -y ruby devel/ruby-gems gcc
-        run: |
-          gem install bundler --no-document
-          bundle install --quiet --jobs 1
-          bundle exec rspec
+        operating_system: ${{ matrix.os.name }}
+        architecture: ${{ matrix.os.architecture }}
+        version: ${{ matrix.os.version }}
+    - name: Install dependencies and run tests
+      run: |
+        set -eu
+        if command -v sudo >/dev/null 2>&1; then
+          SUDO=sudo
+        else
+          SUDO=pfexec
+        fi
+
+        case "${{ matrix.os.name }}" in
+          freebsd)
+            $SUDO pkg install -y ruby devel/ruby-gems gcc
+            $SUDO gem install bundler --no-document
+            $SUDO env CC=gcc CFLAGS='-Wno-error=unused-command-line-argument-hard-error-in-future' bundle install --quiet --jobs 1
+            $SUDO env CC=gcc CFLAGS='-Wno-error=unused-command-line-argument-hard-error-in-future' bundle exec rspec
+            ;;
+          dragonflybsd)
+            $SUDO pkg install -y ruby devel/ruby-gems gcc
+            $SUDO gem install bundler --no-document
+            $SUDO bundle install --quiet --jobs 1
+            $SUDO bundle exec rspec
+            ;;
+          openindiana)
+            $SUDO pkg install runtime/ruby build-essential library/libffi
+            $SUDO gem install bundler --no-document
+            $SUDO bundle install --quiet --jobs 1
+            bundle exec rspec
+            ;;
+        esac
