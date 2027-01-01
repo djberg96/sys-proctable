@@ -1,3 +1,13 @@
+## 1.4.1 - 1-Jan-2027
+* Fixed Linux /proc/<pid>/status Name parsing so process names containing
+  non-word characters (such as parentheses, hyphens, dots, or spaces) are no
+  longer returned as nil or truncated.
+* Avoided Ruby warnings on Linux when /proc/<pid>/fd or /proc/<pid>/task
+  directories are inaccessible.
+* Switched Unix VM testing in GitHub Actions to cross-platform-actions and
+  added DragonFlyBSD and OpenIndiana (illumos) alongside FreeBSD, plus updated
+  GitHub Action versions (thanks go to Augus1217 for PR #124).
+
 ## 1.4.0 - 31-Dec-2026
 * Major updates for FreeBSD, which was woefully behind the times. The code was
   reorganized, switched from kvm_open to kvm_openfiles, normalized several

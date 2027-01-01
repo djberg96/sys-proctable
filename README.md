@@ -167,7 +167,7 @@ Apache-2.0
 
 ## Copyright
 
-(C) 2003-2026 Daniel J. Berger
+(C) 2003-2027 Daniel J. Berger
 All Rights Reserved.
 
 ## Author

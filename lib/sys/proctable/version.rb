@@ -3,6 +3,6 @@
 module Sys
   class ProcTable
     # The version of the sys-proctable library
-    VERSION = '1.4.0'
+    VERSION = '1.4.1'
   end
 end
